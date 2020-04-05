@@ -11,7 +11,8 @@ Code tasks:
  * [ ] Change comments to have a parent comment and display comments as threads.
  * [ ] Allow voting (up/down) on comments.
 
-Doc tasks:
+Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
+
  * [ ] Write a "welcome to $sitename on Codidact" message that will be shown to users until they dismiss it.  The target is anonymous and brand-new users.  The Writing site (QPixel) had one but it seems to be missing now; ask Art for that text as a starting point, but don't feel bound by it.  (It was a stopgap.)  Think about whether this could be general with one customizable place for a site to inject a phrase about its scope or whether it will need to be custom for each site.
  * [ ] Write a help topic (i.e. user-facing) that explains the system of trust levels.
  * [ ] Write a help topic that explains answer scoring in user-facing terms.  It's ok to explain the formula later, but the key point is that answer ranking tries to prioritize the answers that have the strongest consensus (least controversy).
