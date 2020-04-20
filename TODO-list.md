@@ -1,6 +1,6 @@
 This is the current master TODO list for QPixel. If you're looking for something to do, pick something from this list that **doesn't** already have an issue number (i.e. is not already in progress), create an issue for it, and make your changes as per CONTRIBUTING.md.
 
-You can find more information about some of these tasks in the [use cases and wireframes](https://github.com/codidact/feature-development/projects/1).
+You can find more information about some of these tasks in the [use cases and wireframes](https://github.com/codidact/feature-development/projects/1) (in particular, the "wireframe review" column).
 
 Code tasks:
 
