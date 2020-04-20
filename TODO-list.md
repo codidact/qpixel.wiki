@@ -1,5 +1,7 @@
 This is the current master TODO list for QPixel. If you're looking for something to do, pick something from this list that **doesn't** already have an issue number (i.e. is not already in progress), create an issue for it, and make your changes as per CONTRIBUTING.md.
 
+You can find more information about some of these tasks in the [use cases and wireframes](https://github.com/codidact/feature-development/projects/1).
+
 Code tasks:
 
  * [ ] Migrate models to Codidact schema (multiple people can work on this)
@@ -9,7 +11,9 @@ Code tasks:
  * [ ] Move posts to counting upvotes, downvotes, net votes, and "score". Display upvotes and downvotes; sort by score. Score calculation:  
        ![](https://user-images.githubusercontent.com/10406565/78502558-9f804600-7759-11ea-966a-c9c0a37a4172.png)
  * [ ] Change comments to have a parent comment and display comments as threads.
- * [ ] Allow voting (up/down) on comments.
+ * [ ] Allow voting (up/down) on comments (maybe).
+ * [ ] Figure out a repeatable process for data import for new communities.
+ * [ ] Add support for an (optional) "professional-services disclaimer", to be displayed at the top of the right column, like is used on SE sites like Law, Medicine, and Mi Yodeya.
 
 Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
 
