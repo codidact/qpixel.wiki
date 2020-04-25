@@ -4,8 +4,8 @@ You can find more information about some of these tasks in the [use cases and wi
 
 Code tasks:
 
- * [ ] Migrate models to Codidact schema (multiple people can work on this)
- * [ ] Migrate posts to using categories, inc. a new Category model (see schema). Only allow specific post types in each category (see schema; Category_PostType).
+ * [ ] Migrate posts to using categories, inc. a new Category model (see schema). Only allow specific post types in each category (see schema; Category_PostType) **Taken &mdash; see [#29](https://github.com/codidact/qpixel/pulls/29)**.
+ * [ ] Add support for more post types (like an Article/Blog post type that allows comments but no answers).
  * [ ] Remove reputation (and its calculations) and add a TrustLevel reference to users
  * [ ] Add async job to recalculate user's trust level and trigger it on events that potentially impact it
  * [ ] Move posts to counting upvotes, downvotes, net votes, and "score". Display upvotes and downvotes; sort by score. Score calculation:  
