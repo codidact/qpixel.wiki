@@ -16,6 +16,7 @@ Code tasks:
  * [ ] Add support for an (optional) "professional-services disclaimer", to be displayed at the top of the right column, like is used on SE sites like Law, Medicine, and Mi Yodeya.
 
 Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
+
 Main user documentation project tracker is at <https://github.com/codidact/docs/projects/3>
 
  * [ ] Write a help topic (i.e. user-facing) that explains the system of trust levels.
