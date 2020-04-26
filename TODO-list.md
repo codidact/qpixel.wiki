@@ -4,6 +4,8 @@ You can find more information about some of these tasks in the [use cases and wi
 
 Code tasks:
 
+ * [ ] (quick) Add category names to page title on category show and homepage views.
+ * [ ] Add some SEO, somehow
  * [ ] Migrate posts to using categories, inc. a new Category model (see schema). Only allow specific post types in each category (see schema; Category_PostType) **Taken &mdash; see [#29](https://github.com/codidact/qpixel/pulls/29)**.
  * [ ] Add support for per-category and per-post licensing, from a subset of reasonable licenses.
  * [ ] Add support for more post types (like an Article/Blog post type that allows comments but no answers).
