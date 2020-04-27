@@ -4,19 +4,19 @@ You can find more information about some of these tasks in the [use cases and wi
 
 Code tasks:
 
- * [ ] (quick) Add category names to page title on category show and homepage views.
- * [ ] Add some SEO, somehow
- * [ ] Migrate posts to using categories, inc. a new Category model (see schema). Only allow specific post types in each category (see schema; Category_PostType) **Taken &mdash; see [#29](https://github.com/codidact/qpixel/pulls/29)**.
+ * [x] Migrate posts to using categories, inc. a new Category model (see schema). Only allow specific post types in each category (see schema; Category_PostType) **Taken &mdash; see [#29](https://github.com/codidact/qpixel/pulls/29)**.
  * [ ] Add support for per-category and per-post licensing, from a subset of reasonable licenses.
  * [ ] Add support for more post types (like an Article/Blog post type that allows comments but no answers).
+ * [ ] Figure out a repeatable process for data import for new communities.
+ * [ ] Add support for an (optional) "professional-services disclaimer", to be displayed at the top of the right column, like is used on SE sites like Law, Medicine, and Mi Yodeya.
+ * [ ] Add some SEO, somehow
  * [ ] Remove reputation (and its calculations) and add a TrustLevel reference to users
  * [ ] Add async job to recalculate user's trust level and trigger it on events that potentially impact it
  * [ ] Move posts to counting upvotes, downvotes, net votes, and "score". Display upvotes and downvotes; sort by score. Score calculation:  
        ![](https://user-images.githubusercontent.com/10406565/78502558-9f804600-7759-11ea-966a-c9c0a37a4172.png)
  * [ ] Change comments to have a parent comment and display comments as threads.
  * [ ] Allow voting (up/down) on comments (maybe).
- * [ ] Figure out a repeatable process for data import for new communities.
- * [ ] Add support for an (optional) "professional-services disclaimer", to be displayed at the top of the right column, like is used on SE sites like Law, Medicine, and Mi Yodeya.
+ * [ ] Add support for migrating posts between categories.
 
 Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
 
