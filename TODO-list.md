@@ -20,6 +20,7 @@ Code tasks:
  * [ ] Change comments to have a parent comment and display comments as threads.
  * [ ] Allow voting (up/down) on comments (maybe).
  * [ ] Add support for migrating posts between categories.
+ * [ ] Add a moderator tool to disassociate posts from user accounts
 
 Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
 
