@@ -4,7 +4,6 @@ You can find more information about some of these tasks in the [use cases and wi
 
 Code tasks:
 
- * [x] Migrate posts to using categories, inc. a new Category model (see schema). Only allow specific post types in each category (see schema; Category_PostType) **Taken &mdash; see [#29](https://github.com/codidact/qpixel/pulls/29)**.
  * [ ] Add support for per-category and per-post licensing, from a subset of reasonable licenses.
  * [ ] Add support for more post types (like an Article/Blog post type that allows comments but no answers).
  * [ ] Figure out a repeatable process for data import for new communities.
