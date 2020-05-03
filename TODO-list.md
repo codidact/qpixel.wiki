@@ -11,6 +11,7 @@ Code tasks:
  * [ ] Add Markdown editor controls to post fields
  * [ ] Add support for an (optional) "professional-services disclaimer", to be displayed at the top of the right column, like is used on SE sites like Law, Medicine, and Mi Yodeya.
  * [ ] Add tag lists per-tag-set and link them in the category header (Tags links to tag list for the category's tag set)
+ * [ ] Add support for suggested edits
  * [ ] Add some SEO, somehow
  * [ ] Remove reputation (and its calculations) and add a TrustLevel reference to users
  * [ ] Add async job to recalculate user's trust level and trigger it on events that potentially impact it
