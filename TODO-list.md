@@ -7,7 +7,6 @@ Code tasks:
  * [ ] Add support for more post types (like an Article/Blog post type that allows comments but no answers).
  * [ ] Figure out a repeatable process for data import for new communities.
  * [ ] Look into master/required tags (see Site Suggestions, Photography)
- * [ ] Add Markdown editor controls to post fields
  * [ ] Add support for an (optional) "professional-services disclaimer", to be displayed at the top of the right column, like is used on SE sites like Law, Medicine, and Mi Yodeya.
  * [ ] Add tag lists per-tag-set and link them in the category header (Tags links to tag list for the category's tag set)
  * [ ] Add support for suggested edits
