@@ -6,6 +6,7 @@ For each community that has been proposed or that is in the back of our minds, l
 - master tags and required tags
 - community: finalize name
 - community: finalize initial categories
+- later (not needed for launch): possibly mathjax
 
 **Speculative Science**
 - data import (from Worldbuilding: open questions not tagged 'magic')
