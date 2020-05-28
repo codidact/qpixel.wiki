@@ -5,12 +5,8 @@ You can find more information about some of these tasks in the [use cases and wi
 Code tasks:
 
  * [ ] Add support for more post types (like an Article/Blog post type that allows comments but no answers).
- * [ ] Figure out a repeatable process for data import for new communities.
- * [ ] Look into master/required tags (see Site Suggestions, Photography)
- * [ ] [MathJax support](https://github.com/codidact/qpixel/issues/65)
- * [ ] Add support for an (optional) "professional-services disclaimer", to be displayed at the top of the right column, like is used on SE sites like Law, Medicine, and Mi Yodeya.
  * [ ] Add [tag lists](https://github.com/codidact/qpixel/issues/3) per-tag-set and link them in the category header (Tags links to tag list for the category's tag set)
- * [ ] Add support for suggested edits
+ * [x] Add support for suggested edits
  * [ ] Add some SEO, somehow
  * [ ] Remove reputation (and its calculations) and add a TrustLevel reference to users
  * [ ] Add async job to recalculate user's trust level and trigger it on events that potentially impact it
