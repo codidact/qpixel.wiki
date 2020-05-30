@@ -2,20 +2,22 @@ This is the current master TODO list for QPixel. If you're looking for something
 
 You can find more information about some of these tasks in the [use cases and wireframes](https://github.com/codidact/feature-development/projects/1) (in particular, the "wireframe review" column).
 
+Stars indicate estimated difficulty level: one star is easiest, three is trickiest.
+
 Code tasks:
 
- * [ ] Add support for more post types (like an Article/Blog post type that allows comments but no answers).
- * [ ] Add [tag lists](https://github.com/codidact/qpixel/issues/3) per-tag-set and link them in the category header (Tags links to tag list for the category's tag set)
- * [x] Add support for suggested edits
- * [ ] Add some SEO, somehow
- * [ ] Remove reputation (and its calculations) and add a TrustLevel reference to users
- * [ ] Add async job to recalculate user's trust level and trigger it on events that potentially impact it
- * [ ] Move posts to counting upvotes, downvotes, net votes, and "score". Display upvotes and downvotes; sort by score. Score calculation:  
+ * [ ] 🌟🌟🌟 Add support for more post types (like an Article/Blog post type that allows comments but no answers).
+ * [ ] 🌟 Add [tag lists](https://github.com/codidact/qpixel/issues/3) per-tag-set and link them in the category header (Tags links to tag list for the category's tag set)
+ * [x] 🌟🌟 Add support for suggested edits
+ * [ ] 🌟 Add some SEO, somehow
+ * [ ] 🌟🌟🌟 Remove reputation (and its calculations) and add a TrustLevel reference to users
+ * [ ] 🌟🌟 Add async job to recalculate user's trust level and trigger it on events that potentially impact it
+ * [ ] 🌟 Move posts to counting upvotes, downvotes, net votes, and "score". Display upvotes and downvotes; sort by score. Score calculation:  
        ![](https://user-images.githubusercontent.com/10406565/78502558-9f804600-7759-11ea-966a-c9c0a37a4172.png)
- * [ ] Change comments to have a parent comment and display comments as threads.
- * [ ] Allow voting (up/down) on comments (maybe).
- * [ ] Add support for migrating posts between categories.
- * [ ] Add a moderator tool to disassociate posts from user accounts
+ * [ ] 🌟🌟 Change comments to have a parent comment and display comments as threads.
+ * [ ] 🌟🌟 Allow voting (up/down) on comments (maybe).
+ * [ ] 🌟 Add support for migrating posts between categories.
+ * [ ] 🌟 Add a moderator tool to disassociate posts from user accounts
 
 Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
 
