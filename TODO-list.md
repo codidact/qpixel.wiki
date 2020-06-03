@@ -18,6 +18,7 @@ Code tasks:
  * [ ] 🌟🌟 Allow voting (up/down) on comments (maybe).
  * [ ] 🌟 Add support for migrating posts between categories.
  * [ ] 🌟 Add a moderator tool to disassociate posts from user accounts
+ * [ ] 🌟 Convert ToS/privacy/CoC to static HTML for codidact.com
 
 Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
 
