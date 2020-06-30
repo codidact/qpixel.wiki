@@ -2,7 +2,7 @@
 
 Doc tasks (a mix of standalone documents, like help topics, and bits of UI and other messaging):
 
-Main user documentation project tracker is at <https://github.com/codidact/docs/projects/3>
+Main user documentation project tracker is [on Trello](https://trello.com/b/BK4uxLoP/codidact-todo)
 
  * [ ] Write a help topic (i.e. user-facing) that explains the system of trust levels.
  * [ ] Write a help topic that explains answer scoring in user-facing terms.  It's ok to explain the formula later, but the key point is that answer ranking tries to prioritize the answers that have the strongest consensus (least controversy).
