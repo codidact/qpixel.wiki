@@ -1,5 +1,6 @@
 # Welcome to Codidact!
 
-It appears that you're looking for a Wiki - this is contained in the [Docs repository](https://github.com/codidact/docs) and can be found [here](https://github.com/codidact/docs/wiki).
+Please use this wiki for project-related doc that doesn't seem to have a home elsewhere.  It's kind of informal right now.  See also the [readme file](https://github.com/codidact/qpixel), which has general info for setting up the software.
 
-We also have a TODO list [on Trello](https://trello.com/b/BK4uxLoP/codidact-todo) for development and documentation tasks. Please note that we are no longer actively adding new things to this list - [this card](https://trello.com/c/mf6nxm1i) tells you where new issues belong/are stored.
+There is [an old wiki](https://github.com/codidact/docs/wiki) in the [Docs repository](https://github.com/codidact/docs).  Anything about C#, .NET, or Postgres is out of date.  (We started down that path and then switched to Ruby.)
+
