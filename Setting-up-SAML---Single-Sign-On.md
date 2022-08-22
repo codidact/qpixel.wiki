@@ -1,3 +1,5 @@
+**IMPORTANT: This feature is currently being implemented in !843, and is not yet present in the develop branch.**
+
 QPixel has support for SAML authentication using the `devise_saml_authenticatable` gem. See [their repository](https://github.com/apokalipto/devise_saml_authenticatable) for more information in case you have very special needs or need more support in how to configure.
 
 ## Server configuration
