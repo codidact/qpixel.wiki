@@ -37,13 +37,13 @@ For signed or encrypted communication, you need to exchange a certificate with t
 ### Attributes
 You configure the attributes in the `config/attribute-map.yml`. Your SAML response needs to contain at least an email address, unique identifier and some name for the user. The unique identifier can be the email address.
 
-**UID**
+**UID**  
 A unique identifier to identify a particular user. Map this attribute to `saml_init_identifier`. If your UID is email, instead map it to `saml_init_email_and_identifier`. If you do so, you also have to update `config.saml_default_user_key` in `config/initializers/devise.rb` to the same value.
 
-**Email**
+**Email**  
 The email address of the user. Map this attribute to `saml_init_email`. If your UID is email, instead map it to `saml_init_email_and_identifier`. If you do so, you also have to update `config.saml_default_user_key` in `config/initializers/devise.rb` to the same value.
 
-**Username**
+**Username**  
 All users in QPixel must have some name they go by. This can be their real name, a displayname or can be any username (chosen by themselves). You have two options. The first option is to map a SAML attribute to `saml_init_username_no_update`. This will initialize the username of the user to the chosen attribute, but it will not get updated from SAML after the user is created.
 
 The other option is to map a SAML attribute to `username` instead. This means that every time the user signs in, their username is updated to whatever the SAML response indicates. Effectively this means that users cannot choose their username on the platform, and are stuck with whatever attribute you map it to.
