@@ -32,7 +32,7 @@ end
 The exact settings depend on your IDP, and more settings are available than shown here. See https://github.com/apokalipto/devise_saml_authenticatable and https://github.com/onelogin/ruby-saml for more information on what the different attributes do and which attributes are available.
 
 ### Certificates
-For signed or encrypted communication, need to exchange a certificate with the SAML server. Normally, this will be a self-signed certificate for encryption purposes only, but that depends on your SAML server configuration. You can either directly provide them in a (multi-line) string in Ruby, or you can place them in a file and use `File.read('path/to/certificate`)`.
+For signed or encrypted communication, you need to exchange a certificate with the SAML server. Normally, this will be a self-signed certificate, but that depends on your IDP. You can either directly provide the certificates and key in a (multi-line) string in Ruby, or you can place them in a file and use `File.read('path/to/certificate`)`.
 
 ### Attributes
 You configure the attributes in the `config/attribute-map.yml`. Your SAML response needs to contain at least an email address, unique identifier and some name for the user. The unique identifier can be the email address.
@@ -44,7 +44,7 @@ A unique identifier to identify a particular user. Map this attribute to `saml_i
 The email address of the user. Map this attribute to `saml_init_email`. If your UID is email, instead map it to `saml_init_email_and_identifier`. If you do so, you also have to update `config.saml_default_user_key` in `config/initializers/devise.rb` to the same value.
 
 **Username**
-All users in QPixel must have some name they go by. This can be their real name, a displayname or can be any username (chosen by themselves). You have two options. The first option is to map a SAML attribute to `saml_init_username_no_update`. This will initialize the username of the user to the chosen attribute, but it will not get updated from SAML after initialization.
+All users in QPixel must have some name they go by. This can be their real name, a displayname or can be any username (chosen by themselves). You have two options. The first option is to map a SAML attribute to `saml_init_username_no_update`. This will initialize the username of the user to the chosen attribute, but it will not get updated from SAML after the user is created.
 
 The other option is to map a SAML attribute to `username` instead. This means that every time the user signs in, their username is updated to whatever the SAML response indicates. Effectively this means that users cannot choose their username on the platform, and are stuck with whatever attribute you map it to.
 
