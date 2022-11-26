@@ -33,6 +33,8 @@ end
 
 The exact settings depend on your IDP, and more settings are available than shown here. See https://github.com/apokalipto/devise_saml_authenticatable and https://github.com/onelogin/ruby-saml for more information on what the different attributes do and which attributes are available.
 
+There are also some tutorials for how to set up your application using some common IDPs at https://github.com/apokalipto/devise_saml_authenticatable/wiki .
+
 ### Certificates
 For signed or encrypted communication, you need to exchange a certificate with the SAML server. Normally, this will be a self-signed certificate, but that depends on your IDP. You can either directly provide the certificates and key in a (multi-line) string in Ruby, or you can place them in a file and use `File.read('path/to/certificate`)`.
 
