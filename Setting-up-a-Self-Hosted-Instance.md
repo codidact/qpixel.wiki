@@ -13,7 +13,7 @@ Clone it once, configure everything on the server directly and forget about it. 
 
 The main advantage is that it is the most straightforward to set up and configure. If you use this option, you can:
 
-```
+```bash
 git clone https://github.com/codidact/qpixel
 cd qpixel
 ```
@@ -43,7 +43,7 @@ Follow the instructions in the [installation guide](/codidact/qpixel/blob/develo
 ### Installing dependencies - Bundler
 As most open source systems, QPixel has a lot of dependencies. QPixel users bundler, which is a package manager for ruby. Install it with:
 
-```
+```bash
 gem install bundler
 ```
 
@@ -61,8 +61,8 @@ When you run a command from the command line (without prepending bundler exec), 
 #### Finalizing
 Having read all this, go ahead and install the dependencies with:
 
-```
-bundler install
+```bash
+bundle install
 ```
 
 Next we can move on to the configuration.
@@ -82,7 +82,7 @@ In `config/database.yml` rails expects a configuration of your database location
 1. Copy `database.sample.yml` to `database.yml` and open it in your editor.
 1. Decide on a database user for QPixel
 2. Create the MySQL user and grant it permission for the database you want to use. For example, in a `mysql` shell:
-```
+```sql
 CREATE USER qpixel@localhost IDENTIFIED BY 'choose_a_password_here';
 GRANT ALL ON qpixel_dev.* TO qpixel@localhost;
 GRANT ALL ON qpixel_test.* TO qpixel@localhost;
@@ -110,7 +110,7 @@ In QPixel users can upload files. These files have to go somewhere, and the conf
 
 1. Copy the `storage.sample.yml` to `storage.yml`
 2. Set up your storage location(s). You can set multiple options here, and we will refer to them later by their name. For example, the following will save to `<folder where qpixel is>/storage` if `local` is set as the storage location.
-```
+```yaml
 local:
   service: Disk
   root: <%= Rails.root.join('storage') %>
@@ -130,7 +130,7 @@ In `config/puma.rb` you can specify the details of the server process. Here you 
 ### Schedule / cronjobs
 QPixel uses cron jobs to schedule the emails it sends. The specification of this is in `config/schedule.rb`. You can modify the times in this file to send out the emails at different moments if you wish. To actually create the corresponding cronjobs from this schedule, run:
 
-```
+```bash
 RAILS_ENV=production bundle exec whenever --update-crontab
 ```
 
@@ -145,7 +145,7 @@ The details of how rails runs your server are in `config/environments/production
 
 #### SMTP
 If you are using `smtp`, you want to configure the following settings. 
-```
+```ruby
 config.action_mailer.smtp_settings = {
   address: 'localhost',       # Default localhost
   port: 25,                   # Default 25
@@ -165,7 +165,7 @@ You can find more details on each of the SMTP parameters at https://guides.rubyo
 
 #### Sendmail
 If you are using `sendmail` with non-default settings, you want to configure the following settings.
-```
+```ruby
 config.action_mailer.sendmail_settings = {
   location: '/path/to/sendmail', # Default is /usr/sbin/sendmail
   arguments: '-i' # The command line arguments, default is '-i'
@@ -248,7 +248,7 @@ Rails.cache.clear
 ### Initializing the database
 Next we want to seed our database with the necessary data to get started. For this initial run, we also want to generate the help articles and privacy policy. See https://github.com/codidact/qpixel/blob/develop/INSTALLATION.md#optional-help-topics if you want to alter the help articles, privacy policy or other elements. Then run the following command:
 
-```
+```bash
 UPDATE_POSTS=true RAILS_ENV=production bundle exec rails db:seed
 ```
 
@@ -288,7 +288,7 @@ Next enable the service `systemctl enable qpixel` and start the service `systemc
 ### Assets
 By default, codidact usees NGINX to serve the assets from the `public` folder. It is also possible to have puma serve these files. If you want to do so, we recommend that you set a cache header on them to ensure that your server is not flooded with requests for simple assets. In `config/environments/production.rb`, you set the following to serve them and have these files be cached:
 
-```
+```ruby
 config.public_file_server.enabled = true
 config.public_file_server.headers = {
   'Cache-Control' => "public, max-age=#{5.days.to_i}"
@@ -351,7 +351,7 @@ QPixel needs timezone definitions to be loaded into MySQL to function properly.
 In `config/puma.rb` you can tune the webserver. If you have a lot of users, you may want to create more threads for handling requests, or use a different concurrency mode. There are comments in the file for more information, and if you need more, see their GitHub repository at https://github.com/puma/puma .
 
 ## Debugging issues
-### Error 422 No community record for `<hostname>`
+### Error 422 No community record for `host=<hostname>`
 The host you set when creating a community does not match the domain from which you are accessing the site. You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
 ```
 Community.first.update(host: 'correct.host.for.my.site.com')
