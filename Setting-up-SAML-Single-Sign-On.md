@@ -1,5 +1,3 @@
-**IMPORTANT: This feature is currently being implemented in !843, and is not yet present in the develop branch.**
-
 QPixel has support for SAML authentication using the `devise_saml_authenticatable` gem. See [their repository](https://github.com/apokalipto/devise_saml_authenticatable) for more information in case you have very special needs or need more support in how to configure.
 
 ## Server configuration
@@ -36,7 +34,18 @@ The exact settings depend on your IDP, and more settings are available than show
 There are also some tutorials for how to set up your application using some common IDPs at https://github.com/apokalipto/devise_saml_authenticatable/wiki .
 
 ### Certificates
-For signed or encrypted communication, you need to exchange a certificate with the SAML server. Normally, this will be a self-signed certificate, but that depends on your IDP. You can either directly provide the certificates and key in a (multi-line) string in Ruby, or you can place them in a file and use `File.read('path/to/certificate`)`.
+For signed or encrypted communication, you need to exchange a certificate with the SAML server. Normally, this will be a self-signed certificate, but that depends on your IDP. You can specify these settings by reading the certificates from a file with:
+```ruby
+  settings.private_key = File.read('relative/or/absolute/path/private_key')
+```
+
+Alternatively, you can directly provide the certificates in a multi-line string in Ruby:
+```ruby
+  settings.private_key =
+'-----BEGIN PRIVATE KEY-----
+...
+-----END PRIVATE KEY-----'
+```
 
 ### Attributes
 You configure the attributes in the `config/attribute-map.yml`. Your SAML response needs to contain at least an email address, unique identifier and some name for the user. The unique identifier can be the email address.
