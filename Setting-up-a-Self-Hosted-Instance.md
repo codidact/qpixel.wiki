@@ -103,7 +103,6 @@ GRANT ALL ON qpixel.* TO qpixel@localhost;
 6. Run `RAILS_ENV=production bundle exec rails db:schema:load` to create the tables from the `db/schema.rb` definition (NOTE for MariaDB, see [below](#mariadb))
 7. Run `RAILS_ENV=production bundle exec rails db:migrate` to ensure that your schema contains all required migrations.
 
-
 ### Redis
 Redis is used as semi-permanent cache storage by QPixel (it is a required component). It is essential that redis is fast(er than your database), so it is recommended to run redis on the same server as QPixel.
 
@@ -132,18 +131,6 @@ config.active_storage.service = :name_of_your_selected_storage
 to the name of the storage you want to use out of the ones available in `storage.yml`.
 
 If you need more information on how to configure this, see their official tutorial at https://edgeguides.rubyonrails.org/active_storage_overview.html .
-
-### (Optional) Puma
-In `config/puma.rb` you can specify the details of the server process. Here you can set the default amount of threads, port and pidfile of the server process. You can also set all of these with environment variables (PORT, PIDFILE, RAILS_MAX_THREADS, RAILS_MIN_THREADS) when calling `rails s` or by passing flags to this command instead.
-
-### Schedule / cronjobs
-QPixel uses cron jobs to schedule the emails it sends. The specification of this is in `config/schedule.rb`. You can modify the times in this file to send out the emails at different moments if you wish. To actually create the corresponding cronjobs from this schedule, run:
-
-```bash
-RAILS_ENV=production bundle exec whenever --update-crontab
-```
-
-You can also use `RAILS_ENV=production bundle exec whenever` to just see the created crontab, such that you can set it yourself.
 
 ### Emails (part 1)
 The details of how rails runs your server are in `config/environments/production.rb`. For most settings you will not have to change the defaults already supplied, but there are a few important ones, one of which is for email.
@@ -210,11 +197,14 @@ It is possible to enable account locking after a certain number of invalid attem
 **SAML**  
 If you want to use SAML sign in, follow the instructions at [Setting Up SAML Sign In](/codidact/qpixel/wiki/Setting-up-SAML-Single-Sign-On). We recommend that you first make sure QPixel fully runs on your server before going ahead with enabling the SAML configuration.
 
-### Content Security Policy
-You can configure a content security policy in `config/initializers/content_security_policy.rb`. See the instructions in the file for more information.
+### Schedule / cronjobs
+QPixel uses cron jobs to schedule the emails it sends for subscriptions. The specification of this is in `config/schedule.rb`. You can modify the times in this file to send out the emails at different moments if you wish. To actually create the corresponding cronjobs from this schedule, run:
 
-### Donations
-If you want to use Stripe for donations, set your stripe secrets with `EDITOR=nano RAILS_ENV=production rails credentials:edit` (`stripe_live_secret`).
+```bash
+RAILS_ENV=production bundle exec whenever --update-crontab
+```
+
+You can also use `RAILS_ENV=production bundle exec whenever` to just see the created crontab, such that you can set it yourself.
 
 ### Codidact network
 A lot of the codebase expects that you are part of the codidact network of communities. If you are not, you should alter `config/initializers/zz_codidact_sites.rb` to have the following content:
@@ -227,7 +217,16 @@ end
 
 By default it will showcase codidact communities in the navigation bar based on a list, but this will set it to not advertise any communities.
 
-### Version
+### (Optional) Puma
+In `config/puma.rb` you can specify the details of the server process. Here you can set the default amount of threads, port and pidfile of the server process. You can also set all of these with environment variables (PORT, PIDFILE, RAILS_MAX_THREADS, RAILS_MIN_THREADS) when calling `rails s` or by passing flags to this command instead.
+
+### (Optional) Content Security Policy
+You can configure a content security policy in `config/initializers/content_security_policy.rb`. See the instructions in the file for more information.
+
+### (Optional) Donations
+If you want to use Stripe for donations, set your stripe secrets with `EDITOR=nano RAILS_ENV=production rails credentials:edit` (`stripe_live_secret`).
+
+### (Optional) Version
 By default QPixel uses git in the current repository to generate a version from the commit hash of the last commit. If you do not have the git repository in your server directory, then alter `config/initializers/zz_cache_setup.rb` to have the following content:
 
 ```ruby
