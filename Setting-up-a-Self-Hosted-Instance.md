@@ -123,10 +123,10 @@ In QPixel users can upload files. These files have to go somewhere, and the conf
 local:
   service: Disk
   root: <%= Rails.root.join('storage') %>
+  # root: '/absolute/path/here' if you want an absolute path
 ```
-To use an absolute path, simply use `root: /my/path/here` .
 3. In `config/environments/production.rb`, set:
-```
+```ruby
 config.active_storage.service = :name_of_your_selected_storage
 ```
 to the name of the storage you want to use out of the ones available in `storage.yml`.
