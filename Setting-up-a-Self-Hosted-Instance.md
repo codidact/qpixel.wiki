@@ -76,7 +76,9 @@ Next we can move on to the configuration.
 
 ## Configuration
 ### Encryption
-Rails uses an encrypted file for storing the most sensitive configuration. For example, if you are using AWS your credentials would go into this encrypted file. By default, the repository contains the encrypted configuration file for Codidact's servers. However, since you don't have the encryption file, this file is useless to you. One of the important keys in this file is the server secret. This is used as base for anything that needs encrypting, so you should set it to a unique value for your server.
+Rails uses an encrypted file for storing the most sensitive configuration. For example, if you are using AWS your credentials would go into this encrypted file. By default, the repository contains the encrypted configuration file for Codidact's servers. However, since you don't have the encryption key, this file is useless to you.
+
+One of the important entries in this file is the server secret. This is used as base for anything that needs encrypting, so you should set it to a unique value for your server.
 
 1. Delete `config/credentials.yml.enc` as downloaded from the original QPixel repository.
 1. Run `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit` (you can change EDITOR to vim if you prefer vim)
