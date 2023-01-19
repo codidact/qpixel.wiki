@@ -80,7 +80,7 @@ Rails uses an encrypted file for storing the most sensitive configuration. For e
 
 One of the important entries in this file is the server secret. This is used as base for anything that needs encrypting, so you should set it to a unique value for your server.
 
-1. Delete `config/credentials.yml.enc` as downloaded from the original QPixel repository.
+1. Delete the `config/credentials.yml.enc` you initially downloaded with the repository.
 1. Run `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit` (you can change EDITOR to vim if you prefer vim)
 1. The secret key base will be set to a newly generated random hex key. If you want to set your own, you can change it (but be sure to use a key of sufficient length to have enough bits for the encryption).
 1. Save the file
