@@ -326,12 +326,12 @@ If you bind rails to a different address or port, you need to configure that her
 ### Finalizing
 Assuming that your service is started (`systemctl start qpixel`) and your nginx configured, you should now be able to visit your site in your browser!
 
-## On-site configuration
+## Site configuration
 First we will need to create an administrator account.
 
 1. On the site, use `Sign Up` to create an account.
 2. Open a rails console (`bundle exec rails c -e production`) and run the following:
-```
+```ruby
 User.last.update(confirmed_at: DateTime.now, is_global_admin: true)
 ```
 3. Your account is now confirmed and you can sign in.
@@ -342,7 +342,7 @@ Follow the instructions in the installation manual starting from [New site setup
 ### Finalizing
 Congratulations, you should now have a fully functioning QPixel instance! 🎉 
 
-However, you may notice some things which are not quite as you'd like them. Some parts may imply you are part of the codidact network, link to their sites and some emails may get sent from the wrong addresses. Let's fix that.
+However, you may notice some things which are not quite as you'd like them. Some parts may imply you are part of the codidact network, link to codidact sites or some emails getting sent from the wrong addresses. Let's fix that.
 
 ## "Configuration" (part 2)
 Unfortunately, there are still some hardcoded references to the codidact network or even hardcoded email addresses over the codebase. There is an effort to make these configurable and to remove these references, but this is a slow process. This manual will go over the changes that were necessary on January 19th 2023 to remove these references.
@@ -356,7 +356,7 @@ When signed in as an admin user, you get a flamegraph analysis of the load times
 ### Puma
 In `config/puma.rb` you can tune the webserver. If you have a lot of users, you may want to create more threads for handling requests, or use a different concurrency mode. There are comments in the file for more information, and if you need more, see their GitHub repository at https://github.com/puma/puma .
 
-## Common issues
+## Troubleshooting
 ### Error 422 No community record matching Host `=<hostname>`
 The host you set when creating a community does not match the domain from which you are accessing the site (no community you created matches the current domain). You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
 ```ruby
@@ -371,4 +371,4 @@ Community.find_by(name: '...').update(host: 'correct.host')
 ### JS/CSS is not being loaded
 Your public assets are not being served. Either configure NGINX/Apache to serve the contents of the `public` folder, or enable public serving in Rails (see [Assets](#assets)).
 
-Another reason may be that you need to precompile the rails assets. Run `RAILS_ENV=production bundle exec rails assets:precompile` .
+Another reason may be that you need to precompile the rails assets. You can run `RAILS_ENV=production bundle exec rails assets:precompile` to do so. After updating QPixel, be sure to run this command again.
