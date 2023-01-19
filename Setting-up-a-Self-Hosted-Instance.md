@@ -327,7 +327,7 @@ If you bind rails to a different address or port, you need to configure that her
 ### Finalizing
 Assuming that your service is started (`systemctl start qpixel`) and your nginx configured, you should now be able to visit your site in your browser!
 
-## Site configuration
+## On-Site configuration
 First we will need to create an administrator account.
 
 1. On the site, use `Sign Up` to create an account.
@@ -343,12 +343,23 @@ Follow the instructions in the installation manual starting from [New site setup
 ### Finalizing
 Congratulations, you should now have a fully functioning QPixel instance! 🎉 
 
-However, you may notice some things which are not quite as you'd like them. Some parts may imply you are part of the codidact network, link to codidact sites or some emails getting sent from the wrong addresses. Let's fix that.
+However, you may notice some things which are not quite as you'd like them. Some parts may imply you are part of the Codidact network, link to Codidact sites erroneously or you may see some emails getting sent from the wrong address. Let's fix that.
 
 ## "Configuration" (part 2)
-Unfortunately, there are still some hardcoded references to the codidact network or even hardcoded email addresses over the codebase. There is an effort to make these configurable and to remove these references, but this is a slow process. This manual will go over the changes that were necessary on January 19th 2023 to remove these references.
+Unfortunately, there are still some hardcoded references to the Codidact network or even hardcoded email addresses over the codebase. There is an effort to make these configurable and to remove these references, but this is a slow process. This manual will go over the changes that were necessary on January 19th 2023 to remove these references.
 
-> TODO
+### Mailers
+The folder `app/mailers` contains the definitions for emails that are sent from the system. This also contains the (incorrect) from addresses.
+
+In most of these files, there is a line at the top `default from: '...'` . You should change these to your preferred email address in the following format:
+
+```ruby
+default from: 'Name to display <from@your.site>'
+```
+
+Additionally, there are lines starting with `mail ...` which can have `from: '...'`, `subject: '...'` and `to: '...'`. You should also modify these to your needs.
+
+### TODO
 
 ## Tuning performance
 ### Performance metrics
