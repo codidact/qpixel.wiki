@@ -208,7 +208,7 @@ Set `config.email_regexp` to a regex defining the email addresses you want to ac
 It is possible to enable account locking after a certain number of invalid attempts. See the settings under `:lockable` and under `:recoverable` in the file.
 
 **SAML**  
-If you want to use SAML sign in, follow the instructions at [Setting Up SAML Sign In](/codidact/qpixel/wiki/Setting-up-SAML---Single-Sign-On). We recommend that you first make sure QPixel fully runs on your server before going ahead with enabling the SAML configuration.
+If you want to use SAML sign in, follow the instructions at [Setting Up SAML Sign In](/codidact/qpixel/wiki/Setting-up-SAML-Single-Sign-On). We recommend that you first make sure QPixel fully runs on your server before going ahead with enabling the SAML configuration.
 
 ### Content Security Policy
 You can configure a content security policy in `config/initializers/content_security_policy.rb`. See the instructions in the file for more information.
