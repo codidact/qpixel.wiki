@@ -2,7 +2,7 @@
 
 To a certain degree the installation instructions in [INSTALLATION.md](/codidact/qpixel/blob/develop/INSTALLATION.md) also apply here. However, when running a server in production a lot of other concerns and small details come up. This guide attempts to clarify and give more instruction for setting up a full production instance of QPixel as a self-hosted service.
 
-## Configuration
+## Important information about configuration
 In ruby, the difference between a config file and a code file is quite blurry. Most "config" files in the `config` directory are just ruby files with some relatively simple code in them setting a bunch of fields. This makes ruby flexible (you can put code in your configs to make them adapt to the context!), but also a bit more challenging to understand if you are used to just `yml` files with keys in it. This added complexity also means that the config files are bound to change a bit more than you are used to. For bigger upgrades to QPixel you should expect to have to adapt your config files to match. If we add major dependencies, there is likely to be a so-called initialization config file which needs to be added.
 
 Since you will be configuring your server differently than it comes "out of the box" from QPixels github repo, you need to make a decision on how you want to achieve this. The key problem is that you generally want to stay up to date with QPixel updates and changes, but that you do want potentially vastly different versions of some of the "config" files (which are actually code files). When the QPixel config files get updated, you may want to (or have to) also update your "config" files with those changes. Below we give a few different options for achieving this.
@@ -20,7 +20,7 @@ NOTE: There is a library called Capistrano which attempts to make this process s
 ### Option 3: Fork the repository
 As an extension of option 1, you could of course also fork the repository and store your changes there. Do take care that you keep your configuration secret or that you sufficiently protect your system where you host your git repository. Perhaps you leave some changes out and combine this option with a deployment script for the last bits. The main advantage is that you can more easily deploy your setup with configs to multiple servers.
 
-## ..
+### Finalizing
 After you have made a choice for how you want to configure QPixel, we can move on to installing everything.
 
 ## Installation
@@ -31,11 +31,33 @@ The other option is to install ruby and required libraries directly to your serv
 ### Installing system libraries
 Follow the instructions in the [installation guide](/codidact/qpixel/blob/develop/INSTALLATION.md) until `Install QPixel` to install Ruby and the necessary system libraries.
 
-### Installing dependencies
-As most open source systems, QPixel has a lot of dependencies. QPixel users bundler, which is a package manager for ruby. There are a few things you should know about it.
+### Installing dependencies - Bundler
+As most open source systems, QPixel has a lot of dependencies. QPixel users bundler, which is a package manager for ruby. Install it with:
 
-### Installed to the user
-By default, Bundler installs its packages to a location specific to the user. This means that you should make sure that the user which will be executing your system, is the one under which you install the packages. Otherwise, you may want to set a custom location to install your libraries to, and point the executing user to this location.
+```
+gem install bundler
+```
+
+There are a few things you should know about bundler that will be important to you.
+
+#### Installed to the user
+By default, Bundler installs its packages to a location specific to the user. This means that you should make sure that the user which will be executing your system, is the one under which you install the packages. Otherwise, you may want to set a custom location to install your dependencies to, and point the executing user to this location.
+
+#### Packages added to the path
+Some dependencies come with executable commands that you can run from the command line. For example, the rails framework adds some essential commands to manage your webserver. By default these packages are added to your path such that you can execute the commands. If this is not the case (for whatever reason), you can prepend any command with `bundler exec` to execute it in the correct context.
+
+#### Commands use the latest version, not the current version
+When you run a command from the command line (without prepending bundler exec), bundler will use the LATEST VERSION of the package installed to execute the command. Even when QPixel defines an older version of the package to be used, it will pick the latest version installed. This can be relevant when you have multiple ruby systems installed on one server, or when you are attempting to rollback after a failed update. To prevent inter-version problems, prepend all commands with `bundler exec` to ensure that the correct version of the library is used.
+
+#### Finalizing
+Having read all this, go ahead and install the dependencies with:
+
+```
+bundler install
+```
+
+## Configuration
+
 
 ## Optimizing performance and preventing issues
 ### MySQL
