@@ -100,8 +100,14 @@ GRANT ALL ON qpixel.* TO qpixel@localhost;
 3. Put the information in the config file and save.
 4. Specify the location of redis (or leave the default).
 5. Run `RAILS_ENV=production bundle exec rails db:create` to create the database. If you get any errors, things may not be configured correctly.
-6. Run `RAILS_ENV=production bundle exec rails db:schema:load` to create the tables from the `db/schema.rb` definition (NOTE for MariaDB, see [below](#mariadb))
+6. Run `RAILS_ENV=production bundle exec rails db:schema:load` to create the tables from the `db/schema.rb` definition (Note for MariaDB, see [below](#mariadb))
 7. Run `RAILS_ENV=production bundle exec rails db:migrate` to ensure that your schema contains all required migrations.
+8. QPixel needs timezone definitions to be loaded into MySQL for everything in QPixel to function properly. Follow the instructions at https://github.com/ankane/groupdate#for-mysql .
+
+If you run into issues with multi-byte characters (such as emoji), make sure that your database is set to use utf8mb4.
+
+#### MariaDB
+If you want to use MariaDB instead of MySQL, you can do so. However, you will need to replace all occurrences of `utf8mb4_0900_ai_ci` with `utf8mb4_unicode_ci` in `db/schema.rb`. This is because MariaDB does not support utf8 v9. In practice you will probably not notice any major differences from these collation differences, only where the database is used for searching and sorting and special characters are important for the order.
 
 ### Redis
 Redis is used as semi-permanent cache storage by QPixel (it is a required component). It is essential that redis is fast(er than your database), so it is recommended to run redis on the same server as QPixel.
@@ -335,32 +341,34 @@ Follow the instructions in the installation manual starting from [New site setup
 
 ### Finalizing
 Congratulations, you should now have a fully functioning QPixel instance! 🎉 
-However, some emails will still be sent from the wrong domain, and some pages will claim that you are part of the codidact network.
+
+However, you may notice some things which are not quite as you'd like them. Some parts may imply you are part of the codidact network, link to their sites and some emails may get sent from the wrong addresses. Let's fix that.
 
 ## "Configuration" (part 2)
 Unfortunately, there are still some hardcoded references to the codidact network or even hardcoded email addresses over the codebase. There is an effort to make these configurable and to remove these references, but this is a slow process. This manual will go over the changes that were necessary on January 19th 2023 to remove these references.
 
 > TODO
 
-## Optimizing performance and preventing issues
-### MySQL
-#### UTF8-MB4
-Make sure that you use utf8mb4 as encoding for your database, such that support for multi-byte characters (e.g. emoji) works. All tables will be created by rails using the correct encoding already.
-
-#### MariaDB
-You can also use MariaDB, but you will need to replace all occurrences of `utf8mb4_0900_ai_ci` with `utf8mb4_unicode_ci` in `db/schema.rb`. This is because MariaDB does not support utf8 v9. In practice you will not notice any major differences from these collation differences, only where the database is used for sorting and special characters are important for the order.
-
-#### Timezone definitions
-QPixel needs timezone definitions to be loaded into MySQL to function properly.
-
-> TODO: Add instructions on how to import these.
+## Tuning performance
+### Performance metrics
+When signed in as an admin user, you get a flamegraph analysis of the load times of the different components on a page. There will be a small `[...]` in the top left corner of the page which displays this information to you. You can use this to identify why pages are loading slowly.
 
 ### Puma
 In `config/puma.rb` you can tune the webserver. If you have a lot of users, you may want to create more threads for handling requests, or use a different concurrency mode. There are comments in the file for more information, and if you need more, see their GitHub repository at https://github.com/puma/puma .
 
-## Debugging issues
+## Common issues
 ### Error 422 No community record matching Host `=<hostname>`
-The host you set when creating a community does not match the domain from which you are accessing the site. You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
-```
+The host you set when creating a community does not match the domain from which you are accessing the site (no community you created matches the current domain). You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
+```ruby
 Community.first.update(host: 'correct.host.for.my.site.com')
 ```
+
+If you have multiple communities, you can retrieve them by name to update the correct one.
+```ruby
+Community.find_by(name: '...').update(host: 'correct.host')
+```
+
+### JS/CSS is not being loaded
+Your public assets are not being served. Either configure NGINX/Apache to serve the contents of the `public` folder, or enable public serving in Rails (see [Assets](#assets)).
+
+Another reason may be that you need to precompile the rails assets. Run `RAILS_ENV=production bundle exec rails assets:precompile` .
