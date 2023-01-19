@@ -351,7 +351,7 @@ QPixel needs timezone definitions to be loaded into MySQL to function properly.
 In `config/puma.rb` you can tune the webserver. If you have a lot of users, you may want to create more threads for handling requests, or use a different concurrency mode. There are comments in the file for more information, and if you need more, see their GitHub repository at https://github.com/puma/puma .
 
 ## Debugging issues
-### Error 422 No community record for `host=<hostname>`
+### Error 422 No community record matching Host `=<hostname>`
 The host you set when creating a community does not match the domain from which you are accessing the site. You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
 ```
 Community.first.update(host: 'correct.host.for.my.site.com')
