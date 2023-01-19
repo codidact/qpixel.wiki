@@ -27,7 +27,13 @@ NOTE: There is a library called Capistrano which attempts to make this process s
 As an extension of option 1, you could of course also fork the repository and store your changes there. Do take care that you keep your configuration secret or that you sufficiently protect your system where you host your git repository. Perhaps you leave some changes out and combine this option with a deployment script for the last bits. The main advantage is that you can more easily deploy your setup with configs to multiple servers.
 
 ### Environments
-Important to know is that rails (the webserver framework used) uses so-called environments to determine how to run. By default, it will run in a development environment. The development environment has it's own separate set of libraries and settings (which means it will also run to a separate database by default). If you want to do something on production, make sure you specify the environment by prepending every command with `RAILS_ENV=production` (or by setting this globally for the user that serves the site).
+Important to know is that rails (the webserver framework used) uses so-called environments to determine how to run. By default, it will run in a development environment. The development environment has it's own separate set of libraries and settings (which means it will also run to a separate database by default). If you want to do something on production, make sure that before every session you run the following:
+
+```bash
+export RAILS_ENV=production
+```
+
+You can also prepend every command with `RAILS_ENV=production` or set this globally for the user that serves the site in its `.bashrc` (or `.zshrc`/`.fishrc`). In this manual we have prepended it everywhere to ensure that all commands copied from here act on the correct environment.
 
 ### Finalizing
 After you have made a choice for how you want to configure QPixel, we can move on to installing everything.
