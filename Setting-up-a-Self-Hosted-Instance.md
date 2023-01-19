@@ -94,6 +94,17 @@ GRANT ALL ON qpixel.* TO qpixel@localhost;
 6. Run `RAILS_ENV=production bundle exec rails db:schema:load` to create the tables from the `db/schema.rb` definition (NOTE for MariaDB, see [below](#mariadb))
 7. Run `RAILS_ENV=production bundle exec rails db:migrate` to ensure that your schema contains all required migrations.
 
+
+### Redis
+Redis is used as semi-permanent cache storage by QPixel (it is a required component). It is essential that redis is fast(er than your database), so it is recommended to run redis on the same server as QPixel.
+
+We recommend to configure redis to have a maximum amount of memory it can use (to an appropriate amount for your server), and to use the least frequently used strategy (allkeys-lfu) to evict keys when redis is full. The configuration on Ubuntu can be found under `/etc/redis/redis.conf`. You should set the following keys:
+
+```
+maxmemory <appropriate maximum>
+maxmemory-policy allkeys-lfu
+```
+
 ### Storage
 In QPixel users can upload files. These files have to go somewhere, and the configuration for this is in `config/storage.yml`. QPixel uses the ActiveStorage library for managing this, which in turn supports local storage, temporary storage, and cloud storage. There is a sample file in `config/storage.sample.yml`.
 
@@ -125,9 +136,7 @@ RAILS_ENV=production bundle exec whenever --update-crontab
 
 You can also use `RAILS_ENV=production bundle exec whenever` to just see the created crontab, such that you can set it yourself.
 
-### TODO: Go over initializers
-
-### Emails
+### Emails (part 1)
 The details of how rails runs your server are in `config/environments/production.rb`. For most settings you will not have to change the defaults already supplied, but there are a few important ones, one of which is for email.
 
 1. Set `config.action_mailer.delivery_method` to `:smtp`, `:sendmail` or `:ses` (Amazon SES).
@@ -168,6 +177,83 @@ If you want to use Amazon SES, set the delivery method to `:ses`.
 Next, make sure your ses credentials are set in `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit`.
 Finally, look at `config/initializers/amazon_ses.rb` and set it to the correct amazonaws server and signature version.
 
+### Emails (part 2) and Sign in and Sign Up
+QPixel uses a framework called Devise for handling everything related to registration and authentication. There is an example configuration in `config/initializers/devise_example.rb`.
+
+1. Rename `devise_example.rb` to `devise.rb` (make sure `devise_example.rb` does not exist in parallel, otherwise it will override your settings)
+2. Run `rails secret` and copy the generated secret to `config.secret_key` (the one in the example is obviously insecure)
+3. Set `config.mailer_sender` to the name and email address you want to appear as sender for account related emails
+
+There are many more settings in this file, all pretty decently explained. We have listed the most important ones that you may want to change below.
+
+**Keep users signed in**  
+Set `config.remember_for` to the amount of time you want to keep a user signed in before they need to give their credentials again.
+
+**Password length**  
+Set `config.password_length` to the range of password lengths you want to accept (e.g. 6..100 is between 6 and 100 inclusive).
+
+**Email regexp**  
+Set `config.email_regexp` to a regex defining the email addresses you want to accept.
+
+**Locking accounts**  
+It is possible to enable account locking after a certain number of invalid attempts. See the settings under `:lockable` and under `:recoverable` in the file.
+
+**SAML**  
+If you want to use SAML sign in, follow the instructions at [Setting Up SAML Sign In](/codidact/qpixel/wiki/Setting-up-SAML---Single-Sign-On). We recommend that you first make sure QPixel fully runs on your server before going ahead with enabling the SAML configuration.
+
+### Content Security Policy
+You can configure a content security policy in `config/initializers/content_security_policy.rb`. See the instructions in the file for more information.
+
+### Donations
+If you want to use Stripe for donations, set your stripe secrets with `EDITOR=nano RAILS_ENV=production rails credentials:edit` (`stripe_live_secret`).
+
+### Codidact network
+A lot of the codebase expects that you are part of the codidact network of communities. If you are not, you should alter `config/initializers/zz_codidact_sites.rb` to have the following content:
+
+```ruby
+Rails.cache.persistent 'codidact_sites', clear: true do
+  []
+end
+```
+
+By default it will showcase codidact communities in the navigation bar based on a list, but this will set it to not advertise any communities.
+
+### Version
+By default QPixel uses git in the current repository to generate a version from the commit hash of the last commit. If you do not have the git repository in your server directory, then alter `config/initializers/zz_cache_setup.rb` to have the following content:
+
+```ruby
+Rails.cache.persistent 'current_commit', clear: true do
+  ['1.0', '2023-01-18 13:45:00 +0100']
+end
+```
+
+You can set the date here to the date you last updated the system. There may be components which rely on the date being formatted in the way as shown in the example.
+
+### Finalizing
+Congratulations, you got through the main configuration for the server (at least the things that are in the `config` folder).
+
+## Initializing the site
+With an empty database, QPixel cannot be used. There needs to be some initial data in order to create a site and have the ability to configure it (admin account).
+
+Open a rails console with `bundle exec rails c -e production`. This will open an interactive shell (think Python shell) linked to your server process. Here you can directly execute code as if it would be executed by the server.
+
+### Creating a community
+QPixel was designed with the idea of running multiple different sites (called communities) from a single server process. Everything in QPixel requires the existance of a community, and relates to a specific community. Thus, you need to create one. In the rails console, enter the following (after changing the name and host accordingly).
+
+```ruby
+Community.create(name: 'Community Name', host: 'mycommunity.mysite.com')
+Rails.cache.clear
+```
+
+### Initializing the database
+Next we want to seed our database with the necessary data to get started. For this initial run, we also want to generate the help articles and privacy policy. See https://github.com/codidact/qpixel/blob/develop/INSTALLATION.md#optional-help-topics if you want to alter the help articles, privacy policy or other elements. Then run the following command:
+
+```
+UPDATE_POSTS=true RAILS_ENV=production bundle exec rails db:seed
+```
+
+### Finalizing
+Now that everything is set up, the remainder should be configurable from the site itself. At this moment it should be possible to use `bundle exec rails s -e production` to start our site without errors, but we can probably not reach it yet. The next step is to put it behind a NGINX or apache proxy to actually make it reachable.
 
 ## Serving the site
 Next, it is up to you to choose how to actually server the site. Most people run rails' webserver behind Apache or NGINX where Apache/NGINX performs a reverse proxy. For this tutorial we will assume you are using NGINX, but a similar configuration should be required for Apache. You can find numerous tutorials online by searching for "rails puma with nginx" or "rails puma with apache" (Puma is the name of the webserver used by default by QPixel).
@@ -223,6 +309,31 @@ proxy_redirect off;
 
 If you bind rails to a different address or port, you need to configure that here.
 
+### Finalizing
+Assuming that your service is started (`systemctl start qpixel`) and your nginx configured, you should now be able to visit your site in your browser!
+
+## On-site configuration
+First we will need to create an administrator account.
+
+1. On the site, use `Sign Up` to create an account.
+2. Open a rails console (`bundle exec rails c -e production`) and run the following:
+```
+User.last.update(confirmed_at: DateTime.now, is_global_admin: true)
+```
+3. Your account is now confirmed and you can sign in.
+
+### Configuring your site
+Follow the instructions in the installation manual starting from [New site setup](/codidact/qpixel/blob/develop/INSTALLATION.md#new-site-setup).
+
+### Finalizing
+Congratulations, you should now have a fully functioning QPixel instance! 🎉 
+However, some emails will still be sent from the wrong domain, and some pages will claim that you are part of the codidact network.
+
+## "Configuration" (part 2)
+Unfortunately, there are still some hardcoded references to the codidact network or even hardcoded email addresses over the codebase. There is an effort to make these configurable and to remove these references, but this is a slow process. This manual will go over the changes that were necessary on January 19th 2023 to remove these references.
+
+> TODO
+
 ## Optimizing performance and preventing issues
 ### MySQL
 #### UTF8-MB4
@@ -236,15 +347,12 @@ QPixel needs timezone definitions to be loaded into MySQL to function properly.
 
 > TODO: Add instructions on how to import these.
 
-### Redis
-Redis is used as semi-permanent cache storage by QPixel. It is essential that redis is fast(er than your database), so it is recommended to run redis on the same server as QPixel.
-
-We recommend to configure redis to have a maximum amount of memory it can use (to an appropriate amount for your server), and to use the least frequently used strategy (allkeys-lfu) to evict keys when redis is full. The configuration on Ubuntu can be found under `/etc/redis/redis.conf`. You should set the following keys:
-
-```
-maxmemory <appropriate maximum>
-maxmemory-policy allkeys-lfu
-```
-
 ### Puma
 In `config/puma.rb` you can tune the webserver. If you have a lot of users, you may want to create more threads for handling requests, or use a different concurrency mode. There are comments in the file for more information, and if you need more, see their GitHub repository at https://github.com/puma/puma .
+
+## Debugging issues
+### Error 422 No community record for `<hostname>`
+The host you set when creating a community does not match the domain from which you are accessing the site. You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
+```
+Community.first.update(host: 'correct.host.for.my.site.com')
+```
