@@ -133,7 +133,9 @@ The details of how rails runs your server are in `config/environments/production
 1. Set `config.action_mailer.delivery_method` to `:smtp`, `:sendmail` or `:ses` (Amazon SES).
 2. Set `cnofig.action_mailer.default_url_options` to `{ host: 'your.site', protocol: 'https' }`
 3. Set `config.action_mailer.asset_host` to `'https://your.site'`
-4. If you are using `smtp`, you want to configure the following settings.
+
+#### SMTP
+If you are using `smtp`, you want to configure the following settings. 
 ```
 config.action_mailer.smtp_settings = {
   address: 'localhost',       # Default localhost
@@ -150,14 +152,21 @@ config.action_mailer.smtp_settings = {
   read_timeout: 0             # Nr of seconds before timeout a read call. Remove if you want default
 }
 ```
-You can find more details on each of the SMTP parameters at https://guides.rubyonrails.org/configuring.html#config-action-mailer-smtp-settings
-4. If you are using `sendmail` with non-default settings, you want to configure the following settings.
+You can find more details on each of the SMTP parameters at https://guides.rubyonrails.org/configuring.html#config-action-mailer-smtp-settings.
+
+#### Sendmail
+If you are using `sendmail` with non-default settings, you want to configure the following settings.
 ```
 config.action_mailer.sendmail_settings = {
   location: '/path/to/sendmail', # Default is /usr/sbin/sendmail
   arguments: '-i' # The command line arguments, default is '-i'
 }
 ```
+
+#### SES
+If you want to use Amazon SES, set the delivery method to `:ses`.
+Next, make sure your ses credentials are set in `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit`.
+Finally, look at `config/initializers/amazon_ses.rb` and set it to the correct amazonaws server and signature version.
 
 
 ## Serving the site
