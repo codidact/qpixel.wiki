@@ -3,22 +3,31 @@
 To a certain degree the installation instructions in [INSTALLATION.md](/codidact/qpixel/blob/develop/INSTALLATION.md) also apply here. However, when running a server in production a lot of other concerns and small details come up. This guide attempts to clarify and give more instruction for setting up a full production instance of QPixel as a self-hosted service.
 
 ## Important information about configuration
+### Way of installation
 In ruby, the difference between a config file and a code file is quite blurry. Most "config" files in the `config` directory are just ruby files with some relatively simple code in them setting a bunch of fields. This makes ruby flexible (you can put code in your configs to make them adapt to the context!), but also a bit more challenging to understand if you are used to just `yml` files with keys in it. This added complexity also means that the config files are bound to change a bit more than you are used to. For bigger upgrades to QPixel you should expect to have to adapt your config files to match. If we add major dependencies, there is likely to be a so-called initialization config file which needs to be added.
 
 Since you will be configuring your server differently than it comes "out of the box" from QPixels github repo, you need to make a decision on how you want to achieve this. The key problem is that you generally want to stay up to date with QPixel updates and changes, but that you do want potentially vastly different versions of some of the "config" files (which are actually code files). When the QPixel config files get updated, you may want to (or have to) also update your "config" files with those changes. Below we give a few different options for achieving this.
 
-### Option 1: Clone and forget (Recommended)
+#### Option 1: Clone and forget (Recommended)
 Clone it once, configure everything on the server directly and forget about it. You could even keep git in there to pull occasionally to pull in new changes (only recommended if you are familiar with git).
 
-The main advantage is that it is the most straightforward to set up and configure.
+The main advantage is that it is the most straightforward to set up and configure. If you use this option, you can:
 
-### Option 2: Create a deployment script
+```
+git clone https://github.com/codidact/qpixel
+cd qpixel
+```
+
+#### Option 2: Create a deployment script
 It is possible to create a deployment script to deal with turning a folder containing a clone of the repository into a production ready version for your server. This would involve replacing certain files with files from other locations (e.g. replace some configs with symlinks to their properly configured versions).
 
 NOTE: There is a library called Capistrano which attempts to make this process simpler. With a Capistrano definition, it takes care of writing a script and linking the right files while allowing new files to remain unchanged. On a continuous integration server you could have it automatically deploy to your server. A capistrano definition for QPixel could look like this: [base deploy configuration](https://gitlab.ewi.tudelft.nl/eip/answers/qpixel/-/blob/eip-develop/config/deploy.rb), [server specific additional configuration](https://gitlab.ewi.tudelft.nl/eip/answers/qpixel/-/blob/eip-develop/config/deploy/production.rb). You need quite a bit of capistrano knowledge if you want to go this route, as it requires you to set up the files in the correct way. More information can be found on [https://capistranorb.com/](https://capistranorb.com/).
 
-### Option 3: Fork the repository
+#### Option 3: Fork the repository
 As an extension of option 1, you could of course also fork the repository and store your changes there. Do take care that you keep your configuration secret or that you sufficiently protect your system where you host your git repository. Perhaps you leave some changes out and combine this option with a deployment script for the last bits. The main advantage is that you can more easily deploy your setup with configs to multiple servers.
+
+### Environments
+Important to know is that rails (the webserver framework used) uses so-called environments to determine how to run. By default, it will run in a development environment. The development environment has it's own separate set of libraries and settings (which means it will also run to a separate database by default). If you want to do something on production, make sure you specify the environment by prepending every command with `RAILS_ENV=production` (or by setting this globally for the user that serves the site).
 
 ### Finalizing
 After you have made a choice for how you want to configure QPixel, we can move on to installing everything.
@@ -56,8 +65,76 @@ Having read all this, go ahead and install the dependencies with:
 bundler install
 ```
 
-## Configuration
+Next we can move on to the configuration.
 
+## Configuration
+### Encryption
+Rails uses an encrypted file for storing the most sensitive configuration. For example, if you are using AWS your credentials would go into this encrypted file. By default, the repository contains the encrypted configuration file for Codidact's servers. However, since you don't have the encryption file, this file is useless to you. One of the important keys in this file is the server secret. This is used as base for anything that needs encrypting, so you should set it to a unique value for your server.
+
+1. Delete `config/credentials.yml.enc` as downloaded from the original QPixel repository.
+1. Run `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit` (you can change EDITOR to vim if you prefer vim)
+1. The secret key base will be set to a newly generated random hex key. If you want to set your own, you can change it (but be sure to use a key of sufficient length to have enough bits for the encryption).
+1. Save the file
+
+### Database
+In `config/database.yml` rails expects a configuration of your database location and credentials, as well as the same information for redis. By default, the repository comes with a `config/database.sample.yml` file.
+
+1. Copy `database.sample.yml` to `database.yml` and open it in your editor.
+1. Decide on a database user for QPixel
+2. Create the MySQL user and grant it permission for the database you want to use. For example, in a `mysql` shell:
+```
+CREATE USER qpixel@localhost IDENTIFIED BY 'choose_a_password_here';
+GRANT ALL ON qpixel_dev.* TO qpixel@localhost;
+GRANT ALL ON qpixel_test.* TO qpixel@localhost;
+GRANT ALL ON qpixel.* TO qpixel@localhost;
+```
+3. Put the information in the config file and save.
+4. Specify the location of redis (or leave the default).
+5. Run `RAILS_ENV=production bundle exec rails db:create` to create the database. If you get any errors, things may not be configured correctly.
+6. Run `RAILS_ENV=production bundle exec rails db:schema:load` to create the tables from the `db/schema.rb` definition (NOTE for MariaDB, see [below](#mariadb))
+7. Run `RAILS_ENV=production bundle exec rails db:migrate` to ensure that your schema contains all required migrations.
+
+### Storage
+In QPixel users can upload files. These files have to go somewhere, and the configuration for this is in `config/storage.yml`. QPixel uses the ActiveStorage library for managing this, which in turn supports local storage, temporary storage, and cloud storage. There is a sample file in `config/storage.sample.yml`.
+
+1. Copy the `storage.sample.yml` to `storage.yml`
+2. Set the production storage to your preferred option and location
+
+If you need more information on how to configure this, see their official tutorial at https://edgeguides.rubyonrails.org/active_storage_overview.html . 
+
+### TODO: Go over initializers
+
+### TODO: Go over other config files
+
+## Serving the site
+Next, it is up to you to choose how to actually server the site. Most people run rails' webserver behind Apache or NGINX where Apache/NGINX serves as a proxy. For this tutorial we will assume you are using NGINX, but a similar configuration should be required for Apache. You can find numerous tutorials online by searching for "rails puma with nginx" or "rails puma with apache" (Puma is the name of the webserver used by default by QPixel).
+
+### Service
+You need to make sure that rails runs as a service. You probably also want to make sure the service starts with your server.
+
+If you are using systemd (Ubuntu), you can create a file at `/etc/systemd/system/qpixel.service`:
+
+```
+[Unit]
+Description=QPixel
+After=network.target
+After=mysql.service
+Requires=mysql.service
+
+[Service]
+User=<user running the service>
+Group=<group running the service>
+WorkingDirectory=<location for qpixel server files, e.g. /var/www/qpixel>
+ExecStart=bundle exec rails s -e production
+TimeoutStartSec=3600
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Next enable the service `systemctl enable qpixel` and start the service `systemctl start qpixel`.
 
 ## Optimizing performance and preventing issues
 ### MySQL
