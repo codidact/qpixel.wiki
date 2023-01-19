@@ -59,9 +59,10 @@ Some dependencies come with executable commands that you can run from the comman
 When you run a command from the command line (without prepending bundler exec), bundler will use the LATEST VERSION of the package installed to execute the command. Even when QPixel defines an older version of the package to be used, it will pick the latest version installed. This can be relevant when you have multiple ruby systems installed on one server, or when you are attempting to rollback after a failed update. To prevent inter-version problems, prepend all commands with `bundler exec` to ensure that the correct version of the library is used.
 
 #### Finalizing
-Having read all this, go ahead and install the dependencies with:
+Having read all this, go ahead and install the production dependencies with:
 
 ```bash
+bundle config set --local without 'development test' 
 bundle install
 ```
 
