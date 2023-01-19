@@ -61,8 +61,8 @@ By default, Bundler installs its packages to a location specific to the user. Th
 #### Packages added to the path
 Some dependencies come with executable commands that you can run from the command line. For example, the rails framework adds some essential commands to manage your webserver. By default these packages are added to your path such that you can execute the commands. If this is not the case (for whatever reason), you can prepend any command with `bundler exec` to execute it in the correct context.
 
-#### Commands use the latest version, not the current version
-When you run a command from the command line (without prepending bundler exec), bundler will use the LATEST VERSION of the package installed to execute the command. Even when QPixel defines an older version of the package to be used, it will pick the latest version installed. This can be relevant when you have multiple ruby systems installed on one server, or when you are attempting to rollback after a failed update. To prevent inter-version problems, prepend all commands with `bundler exec` to ensure that the correct version of the library is used.
+#### Commands use the latest installed version
+When you run a command from the command line without prepending `bundler exec`, bundler will use the LATEST VERSION of the package installed to execute the command. Even when QPixel defines an older version of the package to be used, it will pick the latest version installed. This can be relevant when you have multiple ruby systems installed on one server, or when you are attempting to rollback after a failed update. To prevent inter-version problems, prepend all commands with `bundler exec` to ensure that the correct version of the library is used. All commands in this tutorial have `bundler exec` prepended for this reason.
 
 #### Finalizing
 Having read all this, go ahead and install the production dependencies with:
@@ -98,11 +98,12 @@ GRANT ALL ON qpixel_test.* TO qpixel@localhost;
 GRANT ALL ON qpixel.* TO qpixel@localhost;
 ```
 3. Put the information in the config file and save.
-4. Specify the location of redis (or leave the default).
+4. Specify the location of Redis (or leave the default).
 5. Run `RAILS_ENV=production bundle exec rails db:create` to create the database. If you get any errors, things may not be configured correctly.
 6. Run `RAILS_ENV=production bundle exec rails db:schema:load` to create the tables from the `db/schema.rb` definition (Note for MariaDB, see [below](#mariadb))
-7. Run `RAILS_ENV=production bundle exec rails db:migrate` to ensure that your schema contains all required migrations.
-8. QPixel needs timezone definitions to be loaded into MySQL for everything in QPixel to function properly. Follow the instructions at https://github.com/ankane/groupdate#for-mysql .
+7. Run `RAILS_ENV=production bundle exec rails r db/scripts/create_tags_path_view.rb`
+8. Run `RAILS_ENV=production bundle exec rails db:migrate` to ensure that your schema contains all required migrations.
+9. QPixel needs timezone definitions to be loaded into MySQL for everything in QPixel to function properly. Follow the instructions at https://github.com/ankane/groupdate#for-mysql .
 
 If you run into issues with multi-byte characters (such as emoji), make sure that your database is set to use utf8mb4.
 
@@ -110,9 +111,9 @@ If you run into issues with multi-byte characters (such as emoji), make sure tha
 If you want to use MariaDB instead of MySQL, you can do so. However, you will need to replace all occurrences of `utf8mb4_0900_ai_ci` with `utf8mb4_unicode_ci` in `db/schema.rb`. This is because MariaDB does not support utf8 v9. In practice you will probably not notice any major differences from these collation differences, only where the database is used for searching and sorting and special characters are important for the order.
 
 ### Redis
-Redis is used as semi-permanent cache storage by QPixel (it is a required component). It is essential that redis is fast(er than your database), so it is recommended to run redis on the same server as QPixel.
+Redis is used as semi-permanent cache storage by QPixel (it is a required component). It is essential that Redis is fast(er than your database), so it is recommended to run Redis on the same server as QPixel.
 
-We recommend to configure redis to have a maximum amount of memory it can use (to an appropriate amount for your server), and to use the least frequently used strategy (allkeys-lfu) to evict keys when redis is full. The configuration on Ubuntu can be found under `/etc/redis/redis.conf`. You should set the following keys:
+We recommend to configure Redis to have a maximum amount of memory it can use (to an appropriate amount for your server), and to use the least frequently used strategy (allkeys-lfu) to evict keys when Redis is full. The configuration (on Ubuntu) can be found under `/etc/redis/redis.conf`. You should set the following keys:
 
 ```
 maxmemory <appropriate maximum>
@@ -120,7 +121,7 @@ maxmemory-policy allkeys-lfu
 ```
 
 ### Storage
-In QPixel users can upload files. These files have to go somewhere, and the configuration for this is in `config/storage.yml`. QPixel uses the ActiveStorage library for managing this, which in turn supports local storage, temporary storage, and cloud storage. There is a sample file in `config/storage.sample.yml`.
+In QPixel users can upload files. These files have to go somewhere, and the configuration for this is in `config/storage.yml`. QPixel uses the ActiveStorage library for managing this, which in turn supports local storage and cloud storage. There is a sample file in `config/storage.sample.yml`.
 
 1. Copy the `storage.sample.yml` to `storage.yml`
 2. Set up your storage location(s). You can set multiple options here, and we will refer to them later by their name. For example, the following will save to `<folder where qpixel is>/storage` if `local` is set as the storage location.
@@ -176,14 +177,14 @@ config.action_mailer.sendmail_settings = {
 
 #### SES
 If you want to use Amazon SES, set the delivery method to `:ses`.
-Next, make sure your ses credentials are set in `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit`.
+Next, make sure your SES credentials are set in `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit`.
 Finally, look at `config/initializers/amazon_ses.rb` and set it to the correct amazonaws server and signature version.
 
 ### Emails (part 2) and Sign in and Sign Up
 QPixel uses a framework called Devise for handling everything related to registration and authentication. There is an example configuration in `config/initializers/devise_example.rb`.
 
 1. Rename `devise_example.rb` to `devise.rb` (make sure `devise_example.rb` does not exist in parallel, otherwise it will override your settings)
-2. Run `rails secret` and copy the generated secret to `config.secret_key` (the one in the example is obviously insecure)
+2. Run `rails secret` and copy the generated secret to `config.secret_key` (the one in the example is obviously insecure since it is publicly available!)
 3. Set `config.mailer_sender` to the name and email address you want to appear as sender for account related emails
 
 There are many more settings in this file, all pretty decently explained. We have listed the most important ones that you may want to change below.
@@ -213,7 +214,7 @@ RAILS_ENV=production bundle exec whenever --update-crontab
 You can also use `RAILS_ENV=production bundle exec whenever` to just see the created crontab, such that you can set it yourself.
 
 ### Codidact network
-A lot of the codebase expects that you are part of the codidact network of communities. If you are not, you should alter `config/initializers/zz_codidact_sites.rb` to have the following content:
+A lot of the codebase expects that you are part of the Codidact network of communities. If you are not, you should alter `config/initializers/zz_codidact_sites.rb` to have the following content:
 
 ```ruby
 Rails.cache.persistent 'codidact_sites', clear: true do
@@ -221,7 +222,7 @@ Rails.cache.persistent 'codidact_sites', clear: true do
 end
 ```
 
-By default it will showcase codidact communities in the navigation bar based on a list, but this will set it to not advertise any communities.
+By default it will showcase Codidact communities in the navigation bar based on a list, but this will set it to not advertise any communities.
 
 ### (Optional) Puma
 In `config/puma.rb` you can specify the details of the server process. Here you can set the default amount of threads, port and pidfile of the server process. You can also set all of these with environment variables (PORT, PIDFILE, RAILS_MAX_THREADS, RAILS_MIN_THREADS) when calling `rails s` or by passing flags to this command instead.
@@ -372,3 +373,17 @@ Community.find_by(name: '...').update(host: 'correct.host')
 Your public assets are not being served. Either configure NGINX/Apache to serve the contents of the `public` folder, or enable public serving in Rails (see [Assets](#assets)).
 
 Another reason may be that you need to precompile the rails assets. You can run `RAILS_ENV=production bundle exec rails assets:precompile` to do so. After updating QPixel, be sure to run this command again.
+
+### Updating QPixel
+When updating to a new version of QPixel there are a few things to think about. First, you may need to merge changes to config files with your versions. Next, you will need to update the packages to the correct version:
+
+```bash
+bundle install
+```
+
+If any database changes were made, you also need to run migrations:
+
+1. Backup your database
+2. Run `RAILS_ENV=production bundle exec rails db:migrate`
+
+Finally, you may need to recompile assets with `RAILS_ENV=production bundle exec rails assets:precompile`.
