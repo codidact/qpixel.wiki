@@ -20,12 +20,42 @@ NOTE: There is a library called Capistrano which attempts to make this process s
 ### Option 3: Fork the repository
 As an extension of option 1, you could of course also fork the repository and store your changes there. Do take care that you keep your configuration secret or that you sufficiently protect your system where you host your git repository. Perhaps you leave some changes out and combine this option with a deployment script for the last bits. The main advantage is that you can more easily deploy your setup with configs to multiple servers.
 
-## 
+## ..
 After you have made a choice for how you want to configure QPixel, we can move on to installing everything.
 
 ## Installation
+You have two options for installing QPixel. The first option is to use the existing docker image and adapt it a bit to your needs. This means you don't have to deal with most of the setup hassle. However, the docker image in this repository was intended to set up a quick development instance, so some modifications may need to be necessary to get a performant production setup. See the [installation guide](/codidact/qpixel/blob/develop/INSTALLATION.md) for more information on using docker.
+
+The other option is to install ruby and required libraries directly to your server. This also means you will need to run Redis and MySQL on your server (or connect to instances of these running elsewhere).
+
 ### Installing system libraries
 Follow the instructions in the [installation guide](/codidact/qpixel/blob/develop/INSTALLATION.md) until `Install QPixel` to install Ruby and the necessary system libraries.
 
 ### Installing dependencies
-As most open source systems, QPixel has a lot of dependencies. QPixel users bundler, which is a package manager for ruby.
+As most open source systems, QPixel has a lot of dependencies. QPixel users bundler, which is a package manager for ruby. There are a few things you should know about it.
+
+### Installed to the user
+By default, Bundler installs its packages to a location specific to the user. This means that you should make sure that the user which will be executing your system, is the one under which you install the packages. Otherwise, you may want to set a custom location to install your libraries to, and point the executing user to this location.
+
+## Optimizing performance and preventing issues
+### MySQL
+#### UTF8-MB4
+Make sure that you use utf8mb4 as encoding for your database, such that support for multi-byte characters (e.g. emoji) works. All tables will be created by rails using the correct encoding already.
+
+#### MariaDB
+You can also use MariaDB, but you will need to replace all occurrences of `utf8mb4_0900_ai_ci` with `utf8mb4_unicode_ci` in `db/schema.rb`. This is because MariaDB does not support utf8 v9. In practice you will not notice any major differences from these collation differences, only where the database is used for sorting and special characters are important for the order.
+
+#### Timezone definitions
+QPixel needs timezone definitions to be loaded into MySQL to function properly.
+
+> TODO: Add instructions on how to import these.
+
+### Redis
+Redis is used as semi-permanent cache storage by QPixel. It is essential that redis is fast(er than your database), so it is recommended to run redis on the same server as QPixel.
+
+We recommend to configure redis to have a maximum amount of memory it can use (to an appropriate amount for your server), and to use the least frequently used strategy (allkeys-lfu) to evict keys when redis is full. The configuration on Ubuntu can be found under `/etc/redis/redis.conf`. You should set the following keys:
+
+```
+maxmemory <appropriate maximum>
+maxmemory-policy allkeys-lfu
+```
