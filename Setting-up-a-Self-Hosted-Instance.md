@@ -98,16 +98,70 @@ GRANT ALL ON qpixel.* TO qpixel@localhost;
 In QPixel users can upload files. These files have to go somewhere, and the configuration for this is in `config/storage.yml`. QPixel uses the ActiveStorage library for managing this, which in turn supports local storage, temporary storage, and cloud storage. There is a sample file in `config/storage.sample.yml`.
 
 1. Copy the `storage.sample.yml` to `storage.yml`
-2. Set the production storage to your preferred option and location
+2. Set up your storage location(s). You can set multiple options here, and we will refer to them later by their name. For example, the following will save to `<folder where qpixel is>/storage` if `local` is set as the storage location.
+```
+local:
+  service: Disk
+  root: <%= Rails.root.join('storage') %>
+```
+To use an absolute path, simply use `root: /my/path/here` .
+3. In `config/environments/production.rb`, set:
+```
+config.active_storage.service = :name_of_your_selected_storage
+```
+to the name of the storage you want to use out of the ones available in `storage.yml`.
 
-If you need more information on how to configure this, see their official tutorial at https://edgeguides.rubyonrails.org/active_storage_overview.html . 
+If you need more information on how to configure this, see their official tutorial at https://edgeguides.rubyonrails.org/active_storage_overview.html .
+
+### (Optional) Puma
+In `config/puma.rb` you can specify the details of the server process. Here you can set the default amount of threads, port and pidfile of the server process. You can also set all of these with environment variables (PORT, PIDFILE, RAILS_MAX_THREADS, RAILS_MIN_THREADS) when calling `rails s` or by passing flags to this command instead.
+
+### Schedule / cronjobs
+QPixel uses cron jobs to schedule the emails it sends. The specification of this is in `config/schedule.rb`. You can modify the times in this file to send out the emails at different moments if you wish. To actually create the corresponding cronjobs from this schedule, run:
+
+```
+RAILS_ENV=production bundle exec whenever --update-crontab
+```
+
+You can also use `RAILS_ENV=production bundle exec whenever` to just see the created crontab, such that you can set it yourself.
 
 ### TODO: Go over initializers
 
-### TODO: Go over other config files
+### Emails
+The details of how rails runs your server are in `config/environments/production.rb`. For most settings you will not have to change the defaults already supplied, but there are a few important ones, one of which is for email.
+
+1. Set `config.action_mailer.delivery_method` to `:smtp`, `:sendmail` or `:ses` (Amazon SES).
+2. Set `cnofig.action_mailer.default_url_options` to `{ host: 'your.site', protocol: 'https' }`
+3. Set `config.action_mailer.asset_host` to `'https://your.site'`
+4. If you are using `smtp`, you want to configure the following settings.
+```
+config.action_mailer.smtp_settings = {
+  address: 'localhost',       # Default localhost
+  port: 25,                   # Default 25
+  domain: 'HELO domain',      # HELO Domain. Remove if not used
+  user_name: 'user_name',     # Remove if no authentication is used
+  password: 'password',       # Remove if no authentication is used
+  authentication: :plain,     # Remove if no authentication is used. Options are :plain, :login and :cram_md5
+  enable_starttls: false,     # Default false (but autodetect is by default enabled)
+  enable_starttls_auto: true, # Autodetect starttls. Default true
+  openssl_verify_mode: :none, # Openssl verify mode, either :none or :peer
+  tls: true,                  # Enables SMTP/TLS (SMTPS). Remove if you don't want to use or are using starttls.
+  open_timeout: 0,            # Nr of seconds to wait while attempting to open a call. Remove if you want default
+  read_timeout: 0             # Nr of seconds before timeout a read call. Remove if you want default
+}
+```
+You can find more details on each of the SMTP parameters at https://guides.rubyonrails.org/configuring.html#config-action-mailer-smtp-settings
+4. If you are using `sendmail` with non-default settings, you want to configure the following settings.
+```
+config.action_mailer.sendmail_settings = {
+  location: '/path/to/sendmail', # Default is /usr/sbin/sendmail
+  arguments: '-i' # The command line arguments, default is '-i'
+}
+```
+
 
 ## Serving the site
-Next, it is up to you to choose how to actually server the site. Most people run rails' webserver behind Apache or NGINX where Apache/NGINX serves as a proxy. For this tutorial we will assume you are using NGINX, but a similar configuration should be required for Apache. You can find numerous tutorials online by searching for "rails puma with nginx" or "rails puma with apache" (Puma is the name of the webserver used by default by QPixel).
+Next, it is up to you to choose how to actually server the site. Most people run rails' webserver behind Apache or NGINX where Apache/NGINX performs a reverse proxy. For this tutorial we will assume you are using NGINX, but a similar configuration should be required for Apache. You can find numerous tutorials online by searching for "rails puma with nginx" or "rails puma with apache" (Puma is the name of the webserver used by default by QPixel).
 
 ### Service
 You need to make sure that rails runs as a service. You probably also want to make sure the service starts with your server.
@@ -136,6 +190,30 @@ WantedBy=multi-user.target
 
 Next enable the service `systemctl enable qpixel` and start the service `systemctl start qpixel`.
 
+### Assets
+By default, codidact usees NGINX to serve the assets from the `public` folder. It is also possible to have puma serve these files. If you want to do so, we recommend that you set a cache header on them to ensure that your server is not flooded with requests for simple assets. In `config/environments/production.rb`, you set the following to serve them and have these files be cached:
+
+```
+config.public_file_server.enabled = true
+config.public_file_server.headers = {
+  'Cache-Control' => "public, max-age=#{5.days.to_i}"
+}
+```
+
+You can alter the max age from 5 to a different number of days if you so desire.
+
+### NGINX config
+You need to set NGINX to a reverse proxy. Additionally, you need to set the HOST header such that rails knows what site the request came from. Create a normal NGINX configuration and add the following for the reverse proxy:
+
+```
+proxy_pass http://localhost:3000;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header Host $host;
+proxy_redirect off;
+```
+
+If you bind rails to a different address or port, you need to configure that here.
+
 ## Optimizing performance and preventing issues
 ### MySQL
 #### UTF8-MB4
@@ -158,3 +236,6 @@ We recommend to configure redis to have a maximum amount of memory it can use (t
 maxmemory <appropriate maximum>
 maxmemory-policy allkeys-lfu
 ```
+
+### Puma
+In `config/puma.rb` you can tune the webserver. If you have a lot of users, you may want to create more threads for handling requests, or use a different concurrency mode. There are comments in the file for more information, and if you need more, see their GitHub repository at https://github.com/puma/puma .
