@@ -385,6 +385,8 @@ Your public assets are not being served. Either configure NGINX/Apache to serve 
 
 Another reason may be that you need to precompile the rails assets. You can run `RAILS_ENV=production bundle exec rails assets:precompile` to do so. After updating QPixel, be sure to run this command again.
 
+Finally, make sure to restart rails. If you are using systemd with the configuration above, you can use `systemctl restart qpixel`.
+
 ### Updating QPixel
 When updating to a new version of QPixel there are a few things to think about. First, you may need to merge changes to config files with your versions. Next, you will need to update the packages to the correct version:
 
@@ -397,4 +399,6 @@ If any database changes were made, you also need to run migrations:
 1. Backup your database
 2. Run `RAILS_ENV=production bundle exec rails db:migrate`
 
-Finally, you may need to recompile assets with `RAILS_ENV=production bundle exec rails assets:precompile`.
+Additionally, you may need to recompile assets with `RAILS_ENV=production bundle exec rails assets:precompile`.
+
+Finally, restart rails. If you are running it as a service in systemd, you can use `systemctl restart qpixel`.
