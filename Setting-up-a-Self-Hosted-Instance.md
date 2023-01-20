@@ -143,7 +143,7 @@ If you need more information on how to configure this, see their official tutori
 The details of how rails runs your server are in `config/environments/production.rb`. For most settings you will not have to change the defaults already supplied, but there are a few important ones, one of which is for email.
 
 1. Set `config.action_mailer.delivery_method` to `:smtp`, `:sendmail` or `:ses` (Amazon SES).
-2. Set `cnofig.action_mailer.default_url_options` to `{ host: 'your.site', protocol: 'https' }`
+2. Set `config.action_mailer.default_url_options` to `{ host: 'your.site', protocol: 'https' }`
 3. Set `config.action_mailer.asset_host` to `'https://your.site'`
 
 #### SMTP
