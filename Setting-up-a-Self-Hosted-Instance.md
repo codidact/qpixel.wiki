@@ -256,9 +256,11 @@ Open a rails console with `bundle exec rails c -e production`. This will open an
 QPixel was designed with the idea of running multiple different sites (called communities) from a single server process. Everything in QPixel requires the existance of a community, and relates to a specific community. Thus, you need to create one. In the rails console, enter the following (after changing the name and host accordingly).
 
 ```ruby
-Community.create(name: 'Community Name', host: 'mycommunity.mysite.com')
+Community.create(name: 'Community Name', host: 'mydomain.mysite.com')
 Rails.cache.clear
 ```
+
+It is important that the community host matches with the domain under which you host the site. Otherwise you will get error 422.
 
 ### Initializing the database
 Next we want to seed our database with the necessary data to get started. For this initial run, we also want to generate the help articles and privacy policy. See https://github.com/codidact/qpixel/blob/develop/INSTALLATION.md#optional-help-topics if you want to alter the help articles, privacy policy or other elements. Then run the following command:
@@ -370,7 +372,7 @@ In `config/puma.rb` you can tune the webserver. If you have a lot of users, you 
 
 ## Troubleshooting
 ### Error 422 No community record matching Host `=<hostname>`
-The host you set when creating a community does not match the domain from which you are accessing the site (no community you created matches the current domain). You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
+Usually this is caused by the host you set when creating a community does not match the domain from which you are accessing the site (no community you created matches the current domain). You can alter the host of your community in a rails console (`bundle exec rails c -e production`) with the following code:
 ```ruby
 Community.first.update(host: 'correct.host.for.my.site.com')
 ```
@@ -379,6 +381,8 @@ If you have multiple communities, you can retrieve them by name to update the co
 ```ruby
 Community.find_by(name: '...').update(host: 'correct.host')
 ```
+
+It is also possible that your NGINX or Apache proxy does not pass the domain of the original request along. Make sure the `X-Forwarded-For` header is set to the original domain of the request.
 
 ### JS/CSS is not being loaded
 Your public assets are not being served. Either configure NGINX/Apache to serve the contents of the `public` folder, or enable public serving in Rails (see [Assets](#assets)).
