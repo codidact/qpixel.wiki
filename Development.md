@@ -42,7 +42,7 @@ First, check the configuration, specifically that:
     MYSQL_USER=qpixel
     MYSQL_PASSWORD=qpixel
     ```
-- the credentials in the docker/env file match the ones in config/database.docker.yml. The default section should look like this (irrelevant keys omitted for brevity). `username` should match `MYSQL_USER` and `password` should match `MYSQL_PASSWORD` correspondingly:
+- the credentials in the docker/env file match the ones in config/database.docker.yml. The default section should look like this (irrelevant keys omitted for brevity). Note that `username` should match `MYSQL_USER` and `password` should match `MYSQL_PASSWORD`:
 
     ```yml
     default: &default
