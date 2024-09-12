@@ -58,7 +58,7 @@ First, check the configuration, specifically that:
     | root@localhost | root@localhost |
     +----------------+----------------+
     ```
-    If you are root, switch to the `mysql` database (`use mysql;`) and check if the user that is supposed to connect to the database exists, has a correct authentication plugin, and host by running a `select host, user, plugin from user;` query. The output should look something like this (irrelevant users omitted for brevity). The correct output **must** have a user matching the one in defined in `MYSQL_USER` [docker/env] and `username` [config/database.docker.yml] with host set to `%` and authentication plugin set to `mysql_native_password`:
+    If you are root, switch to the `mysql` database (`use mysql;`) and check if the user that is supposed to connect to the database exists, has a correct authentication plugin, and host by running a `select host, user, plugin from user;` query. The output should look something like this (irrelevant users omitted for brevity). The correct output **must** have a user matching the one from `MYSQL_USER` [docker/env] and `username` [config/database.docker.yml] with host set to `%` and authentication plugin set to `mysql_native_password`:
     ```
     +------------------+-----------+-----------------------+
     | user             | host      | plugin                |
@@ -68,7 +68,7 @@ First, check the configuration, specifically that:
     | root             | localhost | mysql_native_password |
     +------------------+-----------+-----------------------+
     ```
-    If there is no such user, we need to create one with `create user '<your username>'@'%' identified with mysql_native_password by '<your password>';` (note that the password **must** match `MYSQL_PASSWORD` [docker/env] and `password` [config/database.docker.yml]). After the user is created, add the necessary grants to it:
+    If there is no such user, create one with `create user '<your username>'@'%' identified with mysql_native_password by '<your password>';` (note that the password **must** match `MYSQL_PASSWORD` [docker/env] and `password` [config/database.docker.yml]). After the user is created, add the necessary grants to it:
     ```
     grant usage on *.* to '<your username>'@'%';
     grant all privileges on qpixel.* to '<your username>'@'%';
@@ -77,7 +77,7 @@ First, check the configuration, specifically that:
     ```
     For the grants to take effect immediately, run `flush privileges;` afterwards. At this point, the error should be resolved. Restart the services to be sure everything's applied correctly - the user should successfully connect to the database.
 
-    If the user does exist, check the grants with `show grants for '<your username>'@'%'`. If the output doesn't look like below, you'll need to add the missing grants (see above) depending on what's amiss (note that there should be a `USAGE` grant on `*.*`, and `ALL PRIVILEGES` grant for the `qpixel`, `qpixel_dev`, and `qpixel_test` databases):
+    If the user does exist, check the grants with `show grants for '<your username>'@'%'`. If the output doesn't look like below, you'll need to add the missing grants (see above) depending on what's amiss (note that there should be a `USAGE` grant on `*.*` and `ALL PRIVILEGES` grant for the `qpixel`, `qpixel_dev`, and `qpixel_test` databases):
     ```
     +---------------------------------------------------------+
     | Grants for qpixel@%                                     |
