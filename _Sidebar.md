@@ -3,7 +3,7 @@
 * [Writing System Tests](https://github.com/codidact/qpixel/wiki/Writing-System-Tests)
 
 ### Self-Hosted Instances
-* [Setting up a Self-Hosted Instance](https://github.com/codidact/qpixel/wiki/Setting-up-a-Self-Hosted-Instance)
+* **Setting up a Self-Hosted Instance**
   1. [Installing QPixel](https://github.com/codidact/qpixel/wiki/Installing-QPixel)
   2. [Configuring QPixel](https://github.com/codidact/qpixel/wiki/Configuring-QPixel)
   3. [Initializing the site](https://github.com/codidact/qpixel/wiki/Initializing-the-site)
