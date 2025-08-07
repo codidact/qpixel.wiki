@@ -4,4 +4,5 @@
 
 ### Self-Hosted Instances
 * [Setting up a Self-Hosted Instance](https://github.com/codidact/qpixel/wiki/Setting-up-a-Self-Hosted-Instance)
+  * [Installing QPixel](https://github.com/codidact/qpixel/wiki/Installing-QPixel)
 * [Setting up SAML Single-Sign-On](https://github.com/codidact/qpixel/wiki/Setting-up-SAML-Single-Sign-On)
