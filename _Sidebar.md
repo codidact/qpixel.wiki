@@ -7,4 +7,5 @@
   1. [Installing QPixel](https://github.com/codidact/qpixel/wiki/Installing-QPixel)
   2. [Configuring QPixel](https://github.com/codidact/qpixel/wiki/Configuring-QPixel)
   3. [Initializing the site](https://github.com/codidact/qpixel/wiki/Initializing-the-site)
+  4. [Server setup](https://github.com/codidact/qpixel/wiki/Server-setup)
 * [Setting up SAML Single-Sign-On](https://github.com/codidact/qpixel/wiki/Setting-up-SAML-Single-Sign-On)
