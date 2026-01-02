@@ -53,3 +53,7 @@ Should calling code be able to specify the page size, up to some defined maximum
 Should these follow the same pattern as for viewing a page in a browser, with URL parameters specifying any sorting and filtering to be applied to the results?
 
 Could be useful where the caller does not want all pages, and not being able to sort or filter through the API would result in needing to request all pages in order to sort or filter manually.
+
+### Comment threads
+It would be useful to be able to request comments under a post based on thread title.
+- `api.codidact.com/posts/123456/threads?community=codegolf&thread_title=Feedback`
