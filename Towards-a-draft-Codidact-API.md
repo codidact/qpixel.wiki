@@ -57,3 +57,5 @@ Could be useful where the caller does not want all pages, and not being able to 
 ### Comment threads
 It would be useful to be able to request comments under a post based on thread title.
 - `api.codidact.com/posts/123456/threads?community=codegolf&thread_title=Feedback`
+
+It might be more useful to request comments by thread id (rather than thread title) in case 2 threads are given the same title, and because the title can change over time.
