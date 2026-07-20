@@ -2,6 +2,13 @@ See also the previous Meta discussion [How should a Codidact public API work?](h
 
 ---
 
+## Semantic versioning
+The API version follows [Semantic Versioning 2.0.0](https://semver.org/#semantic-versioning-200).
+
+Each API request uses a URL that begins with `api.codidact.com/MAJOR.MINOR.PATCH/`. For example, `api.codidact.com/0.1.0`.
+
+The Codidact API is currently at version 0.1.0.
+
 ## Answers
 ### Endpoints
 Could have a new route that only returns answers to a question:
