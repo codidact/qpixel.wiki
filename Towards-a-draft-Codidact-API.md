@@ -36,9 +36,11 @@ All comments under a specified thread on Cooking Codidact:
 ---
 
 ## Use cases to cover
-- Given a question id, return all of the answers to that question (including their ids).
+- Given a question id, return the ids of all of the answers to that question.
+- Given a post id, return the content of that post.
 - Given a post id, return all of the threads under that post.
 - Given a thread id, return all of the comments under that thread.
+- Given a post id, return the total upvotes, total downvotes, and score.
 
 ---
 
