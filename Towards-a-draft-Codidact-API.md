@@ -9,6 +9,9 @@ Each API request uses a URL that begins with `api.codidact.com/MAJOR.MINOR.PATCH
 
 The Codidact API is currently at version 0.1.0.
 
+## Bugs and feature requests
+You can raise problems or suggest improvements by posting to [Codidact Meta](https://meta.codidact.com/).
+
 ## Answers
 ### Endpoints
 Could have a new route that only returns answers to a question:
