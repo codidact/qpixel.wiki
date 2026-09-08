@@ -4,9 +4,9 @@ Rails uses an encrypted file for storing the most sensitive configuration. For e
 One of the important entries in this file is the server secret. This is used as base for anything that needs encrypting, so you should set it to a unique value for your server.
 
 1. Delete the `config/credentials.yml.enc` you initially downloaded with the repository.
-1. Run `EDITOR=nano RAILS_ENV=production bundle exec rails credentials:edit` (you can change EDITOR to vim if you prefer vim)
-1. The secret key base will be set to a newly generated random hex key. If you want to set your own, you can run `rails secret` to have rails generate a new secret key that you can copy into the file.
-1. Save the file
+2. Run `EDITOR=<nano|emacs|vim|...> RAILS_ENV=production bundle exec rails credentials:edit`
+3. The secret key base will be set to a newly generated random hex key. If you want to set your own, you can run `rails secret` to have rails generate a new secret key that you can copy into the file.
+4. Save the file
 
 ## Database
 In `config/database.yml` rails expects a configuration of your database location and credentials, as well as the same information for redis. By default, the repository comes with a `config/database.sample.yml` file.
