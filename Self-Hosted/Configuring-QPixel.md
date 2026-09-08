@@ -154,7 +154,20 @@ In `config/puma.rb` you can specify the details of the server process. Here you 
 You can configure a content security policy in `config/initializers/content_security_policy.rb`. See the instructions in the file for more information.
 
 ## (Optional) Donations
-If you want to use Stripe for donations, set your stripe secrets with `EDITOR=nano RAILS_ENV=production rails credentials:edit` (`stripe_live_secret`).
+If you want to use Stripe for donations, set your stripe secrets with `EDITOR=<nano|emacs|vim|...> RAILS_ENV=<production|dev|test> rails credentials:edit`.
+
+The entries look like this for the `production` environment:
+
+```yaml
+stripe_live_secret: sk_live_...
+stripe_live_public: pk_live_...
+```
+For any other environment, the keys are a bit different:
+
+```yaml
+stripe_test_secret: sk_test_...
+stripe_test_public: pk_test_...
+```
 
 ## (Optional) Version
 By default QPixel uses git in the current repository to generate a version from the commit hash of the last commit. If you do not have the git repository in your server directory, then alter `config/initializers/zz_cache_setup.rb` to have the following content:
